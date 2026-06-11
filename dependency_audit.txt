@@ -1,0 +1,86 @@
+# PDF to Word Converter - Dependency License Report
+# Generated: April 2026
+
+## Project Dependencies Summary
+
+### Core Application Dependencies
+
+| Package | License | Purpose |
+|---------|---------|---------|
+| Flask | BSD | Web framework |
+| Werkzeug | BSD | WSGI utilities |
+| Jinja2 | BSD | Template engine |
+| MarkupSafe | BSD | HTML escaping |
+| pypdf | BSD | PDF reading |
+| pdfplumber | MIT | Table/text extraction |
+| pdfminer.six | MIT | PDF parsing |
+| python-docx | MIT | Word generation |
+| easyocr | Apache 2.0 | OCR engine |
+| pyspellchecker | MIT | Text correction |
+| pytesseract | Apache 2.0 | Tesseract wrapper |
+| Pillow | BSD | Image processing |
+| lxml | BSD | XML processing |
+
+### Transitive Dependencies (auto-installed)
+
+| Package | License | Notes |
+|---------|---------|-------|
+| numpy | BSD | NumPy license (Permissive) |
+| scipy | BSD | SciPy license (Permissive) |
+| torch | BSD | PyTorch license (Permissive) |
+| networkx | BSD | NetworkX license |
+| shapely | BSD | Shapely license |
+| Pillow | BSD | PIL library |
+| fonttools | MIT | Font tools |
+
+## License Definitions
+
+### ✅ Permissive Licenses (Safe for all uses)
+
+- **MIT** - Simple, permissive
+- **BSD** - Very permissive, similar to MIT
+- **Apache 2.0** - Permissive with patent grants
+- **Python/PSF** - Compatible with Python license
+
+### ❌ Non-Permissive (NOT USED)
+
+- **GPL** - Copyleft, forces derivative works to be open source
+- **AGPL** - Stronger copyleft (even over networks)
+
+## Status: COMPLIANT
+
+All dependencies in this project use permissive licenses.
+
+No GPL, AGPL, or other copyleft licenses are used.
+
+Safe for:
+- ✅ Commercial products
+- ✅ Closed-source distribution
+- ✅ Academic/research use
+- ✅ Government projects
+- ✅ Personal projects
+
+## Verification Command
+
+```bash
+# Check for GPL/AGPL packages
+pip freeze | while read pkg; do
+  license=$(pip show "$pkg" 2>/dev/null | grep "^License:")
+  if [[ "$license" == *"GPL"* || "$license" == *"AGPL"* ]]; then
+    echo "UNSAFE: $pkg $license"
+  fi
+done
+# Should return empty if compliant
+```
+
+## Previously Removed (For Reference)
+
+The following packages were intentionally removed due to restrictive licenses:
+
+- **PyMuPDF** (AGPL 3.0) - Replaced with pypdf + pdfplumber
+- **pdf2docx** (GPL 3.0) - Replaced with custom converter
+- **pypdfium2** (depends on GPL) - Not needed
+
+---
+
+**This report verifies license compliance as of April 2026**

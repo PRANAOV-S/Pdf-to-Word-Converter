@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convert PDF to Word</title>
+    <!-- Premium Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Local Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="blob-bg"></div>
+    <div class="container">
+        
+        <header>
+            <h1>PDF to Word</h1>
+            <p>Effortlessly transform your static PDFs into editable Word documents.</p>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="alert-box">
+              {% for message in messages %}
+                <p>{{ message }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form action="/convert" method="POST" enctype="multipart/form-data" class="upload-card">
+            
+            <div id="form-content" class="form-content">
+                <div class="drop-zone" id="drop-zone">
+                    <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <p class="drop-text">Drag & drop your PDF here or <span class="browse-link">browse files</span></p>
+                    <input type="file" name="pdf_file" id="file-input" accept=".pdf" required>
+                </div>
+
+                <div class="file-display" id="file-display">
+                    <p id="file-name">No file selected</p>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submit-btn">
+                    <span>Convert to Word</span>
+                    <div class="spinner" id="spinner" style="display:none;"></div>
+                </button>
+            </div>
+
+            <!-- Progress Bar Container (Hidden by default) -->
+            <div class="progress-container" id="progress-container" style="display: none;">
+                <div class="progress-info">
+                    <span class="progress-status" id="progress-status">Preparing file...</span>
+                    <span class="progress-percent" id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar-track">
+                    <div class="progress-bar-fill" id="progress-bar-fill"></div>
+                </div>
+            </div>
+            
+        </form>
+
+        <footer>
+            <p>Powered by Python & Machine Learning</p>
+        </footer>
+    </div>
+
+    <!-- Frontend interactivity handled seamlessly -->
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileNameDisplay = document.getElementById('file-name');
+        const submitBtn = document.getElementById('submit-btn');
+        const spinner = document.getElementById('spinner');
+
+        // Click wrapper
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        // File selection event
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                fileNameDisplay.textContent = e.target.files[0].name;
+                dropZone.classList.add('has-file');
+            }
+        });
+
+        // Basic Drag and Drop styling events
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('highlight'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('highlight'), false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            let dt = e.dataTransfer;
+            let files = dt.files;
+            
+            if(files.length > 0 && files[0].type === "application/pdf") {
+                fileInput.files = files;
+                fileNameDisplay.textContent = files[0].name;
+                dropZone.classList.add('has-file');
+            }
+        });
+        
+        const formContent = document.getElementById('form-content');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBarFill = document.getElementById('progress-bar-fill');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressStatus = document.getElementById('progress-status');
+        
+        let progressTimeoutId = null;
+        let simulatedProgress = 0;
+
+        function updateUI(value, status) {
+            const percentVal = Math.round(value);
+            progressBarFill.style.width = percentVal + '%';
+            progressPercent.textContent = percentVal + '%';
+            progressStatus.textContent = status;
+        }
+
+        function simulateProgress() {
+            if (simulatedProgress >= 99) {
+                return;
+            }
+
+            let inc = 0;
+            if (simulatedProgress < 15) {
+                inc = Math.random() * 2 + 1;
+            } else if (simulatedProgress < 45) {
+                inc = Math.random() * 1.5 + 0.5;
+            } else if (simulatedProgress < 75) {
+                inc = Math.random() * 1.0 + 0.3;
+            } else if (simulatedProgress < 95) {
+                inc = Math.random() * 0.5 + 0.1;
+            } else {
+                inc = Math.random() * 0.05 + 0.01; // extremely slow crawl at 95-99
+            }
+
+            simulatedProgress = Math.min(99, simulatedProgress + inc);
+            
+            let statusText = "Converting...";
+            if (simulatedProgress < 15) {
+                statusText = "Uploading PDF document...";
+            } else if (simulatedProgress < 45) {
+                statusText = "Extracting text and styles...";
+            } else if (simulatedProgress < 75) {
+                statusText = "Reconstructing layout structures...";
+            } else if (simulatedProgress < 95) {
+                statusText = "Generating Word document (.docx)...";
+            } else {
+                statusText = "Finalizing download package...";
+            }
+
+            updateUI(simulatedProgress, statusText);
+
+            // Dynamically adjust interval frequency based on current progress
+            const nextDelay = 200 + (simulatedProgress * 8); 
+            progressTimeoutId = setTimeout(simulateProgress, nextDelay);
+        }
+
+        const form = document.querySelector('form.upload-card');
+        
+        form.addEventListener('submit', async function(e) {
+            if (fileInput.files.length > 0) {
+                e.preventDefault(); // Stop standard form POST
+                
+                // Hide form content and show progress container
+                formContent.style.display = 'none';
+                progressContainer.style.display = 'flex';
+                
+                // Start progress simulation
+                simulatedProgress = 0;
+                updateUI(0, "Uploading PDF document...");
+                progressTimeoutId = setTimeout(simulateProgress, 200);
+                
+                const formData = new FormData(form);
+                
+                // Bust cache by appending random query string
+                const fetchUrl = '/convert?_=' + new Date().getTime();
+                
+                try {
+                    const response = await fetch(fetchUrl, {
+                        method: 'POST',
+                        body: formData,
+                        cache: "no-store"
+                    });
+
+                    if (!response.ok) {
+                        window.location.reload();
+                        return;
+                    }
+
+                    // Check if response is HTML (which happens when backend redirects to index on error)
+                    const contentType = response.headers.get('content-type');
+                    if (contentType && contentType.includes('text/html')) {
+                        window.location.reload();
+                        return;
+                    }
+
+                    // Extract filename from header or fallback
+                    let filename = "Converted_Document.docx";
+                    const disposition = response.headers.get('content-disposition');
+                    if (disposition && disposition.indexOf('filename=') !== -1) {
+                        const parts = disposition.split('filename=');
+                        if (parts.length > 1) {
+                            filename = parts[1].replace(/["']/g, '').trim();
+                        }
+                    }
+                    
+                    // Create Blob and trigger download programmatically
+                    const blob = await response.blob();
+                    
+                    // Clear the simulation and set to 100%
+                    clearTimeout(progressTimeoutId);
+                    updateUI(100, "Done! Downloading file...");
+                    
+                    const downloadUrl = window.URL.createObjectURL(blob);
+                    
+                    // Small delay to let the user see the 100% success state
+                    setTimeout(() => {
+                        const a = document.createElement('a');
+                        a.style.display = 'none';
+                        a.href = downloadUrl;
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        
+                        // Cleanup download element
+                        window.URL.revokeObjectURL(downloadUrl);
+                        a.remove();
+                        
+                        // Restore form view
+                        progressContainer.style.display = 'none';
+                        formContent.style.display = 'flex';
+                        
+                        // Reset file input
+                        fileInput.value = '';
+                        fileNameDisplay.textContent = 'No file selected';
+                        dropZone.classList.remove('has-file');
+                    }, 800);
+                    
+                } catch (error) {
+                    console.error("Conversion failed:", error);
+                    clearTimeout(progressTimeoutId);
+                    alert("A network error occurred. Please try again.");
+                    
+                    // Restore form view on error
+                    progressContainer.style.display = 'none';
+                    formContent.style.display = 'flex';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

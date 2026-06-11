@@ -1,0 +1,24 @@
+# PDF to Word Converter Dependencies
+# Uses only MIT/BSD licensed libraries
+# ===============================
+
+# Web Framework - BSD License
+Flask>=3.0.0
+Werkzeug>=3.0.0
+
+# PDF Processing - MIT License
+pdfplumber>=0.11.0
+pdfminer.six>=20231228.0
+
+# DOCX Generation - MIT License
+python-docx>=1.1.0
+
+# Image Processing - BSD License
+Pillow>=10.0.0
+
+# OCR - Apache 2.0 License
+paddlepaddle>=2.5.0
+paddleocr>=2.7.0
+
+# PDF to Image Conversion - MIT License
+pdf2image>=1.16.0
